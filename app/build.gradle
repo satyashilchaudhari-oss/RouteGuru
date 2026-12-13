@@ -1,0 +1,60 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Release signing details come from environment variables (CI) or gradle properties (local).
+// Nothing secret is stored in this repository.
+def prop = { String k -> System.getenv(k) ?: (project.findProperty(k) as String) }
+def keystorePath = prop('KEYSTORE_FILE')
+
+android {
+    namespace 'com.routeguru.app'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.routeguru.app"
+        minSdk 26
+        targetSdk 36   // Google Play requires API 36 for new apps and updates from Aug 31, 2026
+        // CI passes -Pvc=<run number> so every upload gets a higher versionCode.
+        versionCode Integer.parseInt((project.findProperty('vc') ?: '1').toString())
+        versionName (project.findProperty('vn') ?: '1.0.0').toString()
+    }
+
+    signingConfigs {
+        release {
+            if (keystorePath) {
+                storeFile file(keystorePath)
+                storePassword prop('KEYSTORE_PASSWORD')
+                keyAlias prop('KEY_ALIAS')
+                keyPassword prop('KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (keystorePath) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    // The web app lives in ../web and is bundled into the APK as assets,
+    // so there is a single copy of index.html for both browser and Android.
+    sourceSets {
+        main {
+            assets.srcDirs += ['../web']
+        }
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.webkit:webkit:1.11.0'
+}

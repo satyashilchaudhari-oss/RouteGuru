@@ -1,0 +1,55 @@
+name: Create signing key (run once)
+
+# Creates the keystore that signs your production app and a text file with the
+# four values you paste into GitHub Secrets. Run it ONCE, in a PRIVATE repository.
+on:
+  workflow_dispatch:
+
+jobs:
+  keygen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Generate keystore and secrets file
+        run: |
+          set -e
+          PW=$(openssl rand -hex 16)
+          echo "::add-mask::$PW"
+          ALIAS=routeguru
+          mkdir out
+          keytool -genkeypair -noprompt \
+            -keystore out/routeguru-release.jks -storetype PKCS12 \
+            -alias "$ALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass "$PW" -keypass "$PW" \
+            -dname "CN=RouteGuru, OU=Mobile, O=RouteGuru, C=IN"
+          B64=$(base64 -w0 out/routeguru-release.jks)
+          {
+            echo "Add these 4 values as repository secrets:"
+            echo "GitHub repo > Settings > Secrets and variables > Actions > New repository secret"
+            echo
+            echo "Name:  KEYSTORE_BASE64"
+            echo "Value: $B64"
+            echo
+            echo "Name:  KEYSTORE_PASSWORD"
+            echo "Value: $PW"
+            echo
+            echo "Name:  KEY_ALIAS"
+            echo "Value: $ALIAS"
+            echo
+            echo "Name:  KEY_PASSWORD"
+            echo "Value: $PW"
+            echo
+            echo "ALSO: keep routeguru-release.jks and this file in a password manager."
+            echo "Then delete this workflow run's artifact. Never share or commit these files."
+          } > out/ADD-THESE-SECRETS.txt
+
+      - name: Upload (kept for 1 day only)
+        uses: actions/upload-artifact@v4
+        with:
+          name: signing-key-DOWNLOAD-AND-DELETE
+          path: out
+          retention-days: 1

@@ -1,0 +1,4 @@
+plugins {
+    // 8.9.1 is the minimum AGP that supports compileSdk/targetSdk 36 (needed for Google Play).
+    id 'com.android.application' version '8.9.1' apply false
+}

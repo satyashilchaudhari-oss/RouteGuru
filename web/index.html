@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1626">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>RouteGuru</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1626;--panel:#142640;--panel2:#1a3152;--line:rgba(255,255,255,.09);--text:#eef2f8;--mut:#93a4bd;--gold:#e3b653;--gold2:#c99a34;--teal:#3fb8a5;--coral:#ff7a59;--r:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.45;padding-bottom:env(safe-area-inset-bottom)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(900px 480px at 88% -8%,rgba(227,182,83,.15),transparent 60%),radial-gradient(700px 500px at -10% 35%,rgba(63,184,165,.12),transparent 60%)}
+h1,h2,h3{font-family:'Fraunces',Georgia,serif;font-weight:700;letter-spacing:-.01em}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,select,textarea{font:inherit;color:var(--text);background:rgba(255,255,255,.06);border:1.5px solid var(--line);border-radius:12px;padding:.8rem 1rem;width:100%;outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(227,182,83,.14)}
+input::placeholder{color:rgba(255,255,255,.28)}
+input[type=date]{color-scheme:dark}
+a{color:inherit}
+.wrap{position:relative;max-width:860px;margin:0 auto;padding:1.25rem 1rem 5rem}
+.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:.8rem 1rem;padding-top:calc(.8rem + env(safe-area-inset-top));background:rgba(11,22,38,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:.65rem;font-family:'Fraunces',serif;font-weight:700;font-size:1.15rem}
+.logo{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--gold),var(--coral));font-size:1.05rem}
+.brand em{color:var(--gold);font-style:italic}
+.iconbtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center;font-size:1.1rem}
+.iconbtn:hover{background:rgba(255,255,255,.06)}
+.hero{padding:2.2rem 0 1.5rem}
+.eyebrow{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.hero h1{font-size:clamp(2.1rem,7vw,3.6rem);line-height:1.05;margin:.7rem 0 1rem}
+.hero h1 em{color:var(--gold)}
+.hero p{color:var(--mut);max-width:520px;font-size:1.03rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.9rem 1.4rem;border-radius:14px;font-weight:600;transition:transform .15s,box-shadow .15s,background .15s}
+.btn.gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0b1626}
+.btn.gold:hover{transform:translateY(-1px);box-shadow:0 8px 26px rgba(227,182,83,.32)}
+.btn.ghost{border:1.5px solid var(--line);color:var(--text)}
+.btn.ghost:hover{background:rgba(255,255,255,.06)}
+.btn.sm{padding:.5rem .9rem;font-size:.85rem;border-radius:10px}
+.btn[disabled]{opacity:.55;pointer-events:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:1.25rem}
+.card+.card{margin-top:1rem}
+.banner{display:flex;gap:.75rem;align-items:flex-start;background:rgba(227,182,83,.1);border:1px solid rgba(227,182,83,.3);border-radius:14px;padding:.9rem 1rem;margin:1rem 0;font-size:.92rem}
+.banner.err{background:rgba(255,122,89,.1);border-color:rgba(255,122,89,.35)}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.75rem;margin:1.5rem 0}
+.feat div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem}
+.feat b{display:block;margin:.3rem 0 .15rem}.feat span{color:var(--mut);font-size:.88rem}
+.sect{display:flex;align-items:center;gap:.8rem;margin:1.8rem 0 .9rem}
+.sect h2{font-size:1.3rem}.sect i{flex:1;height:1px;background:var(--line)}
+.trip{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;text-align:left;padding:.9rem 1rem;background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:.6rem}
+.trip:hover{border-color:rgba(227,182,83,.4)}
+.trip small{color:var(--mut);display:block}
+.progress{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin:.5rem 0 1rem}
+.pstep{font-size:.72rem;color:var(--mut);text-align:center;padding-top:.5rem;border-top:3px solid var(--line);font-weight:500}
+.pstep.on{color:var(--gold);border-color:var(--gold)}.pstep.done{color:var(--teal);border-color:var(--teal)}
+.pstep span{display:none}
+.card h2{font-size:1.55rem;margin-bottom:.25rem}
+.card .lead{color:var(--mut);margin-bottom:1.2rem;font-size:.95rem}
+.field{position:relative;margin-bottom:1.05rem}
+.field>label,.lbl{display:block;font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:.4rem}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+@media(max-width:560px){.row2{grid-template-columns:1fr}}
+.chips{display:flex;flex-wrap:wrap;gap:.45rem}
+.chip{padding:.45rem .9rem;border-radius:999px;border:1.5px solid var(--line);font-size:.86rem;font-weight:500;color:rgba(255,255,255,.72);transition:all .15s}
+.chip:hover{border-color:var(--gold);color:var(--gold)}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#0b1626;font-weight:700}
+.chip.lg{padding:.7rem 1rem;border-radius:14px}
+.stepper{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.stepper button{width:44px;height:44px;font-size:1.3rem;color:var(--gold)}
+.stepper button:hover{background:rgba(255,255,255,.07)}
+.stepper output{min-width:46px;text-align:center;font-weight:700;font-size:1.1rem}
+.locbtn{position:absolute;right:.5rem;top:1.95rem;font-size:.78rem;color:var(--teal);font-weight:600;padding:.4rem .6rem;border-radius:8px}
+.locbtn:hover{background:rgba(63,184,165,.12)}
+.ac{display:none;position:absolute;left:0;right:0;top:calc(100% - .9rem);z-index:20;background:var(--panel2);border:1px solid rgba(227,182,83,.3);border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.45);overflow:hidden}
+.aci{padding:.65rem 1rem;cursor:pointer;border-bottom:1px solid var(--line)}.aci:hover{background:rgba(227,182,83,.1)}
+.aci b{display:block;font-weight:600}.aci small{color:var(--mut)}
+.acsrc{font-size:.66rem;color:var(--mut);text-align:right;padding:.35rem .8rem;letter-spacing:.08em;text-transform:uppercase}
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem}
+.tier{text-align:left;padding:.85rem 1rem;border-radius:14px;border:1.5px solid var(--line);background:rgba(255,255,255,.03)}
+.tier b{display:block}.tier small{color:var(--mut)}
+.tier.on{border-color:var(--gold);background:rgba(227,182,83,.1)}
+.scope{display:flex;gap:1rem;align-items:flex-start;width:100%;text-align:left;padding:1rem 1.1rem;border-radius:14px;border:1.5px solid var(--line);background:rgba(255,255,255,.03);margin-bottom:.7rem}
+.scope.on{border-color:var(--gold);background:rgba(227,182,83,.1)}
+.scope .ic{font-size:1.5rem}.scope small{color:var(--mut);display:block}
+.range{accent-color:var(--gold);padding:0;border:0;background:none;height:32px}
+.navrow{display:flex;justify-content:space-between;gap:.8rem;margin-top:1.1rem}
+.loading{text-align:center;padding:5rem 1rem}
+.loading .g{font-size:3.2rem;display:inline-block;animation:spin 2.4s linear infinite}
+.loading p{color:var(--mut);margin-top:1rem}
+.mini{display:flex;align-items:center;gap:.8rem;justify-content:center;color:var(--mut);padding:2.5rem 1rem}
+.mini .g{display:inline-block;animation:spin 2.4s linear infinite;font-size:1.5rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+.route{margin-bottom:1rem}
+.route h3{font-size:1.25rem}
+.stats{display:flex;flex-wrap:wrap;gap:.5rem;margin:.7rem 0}
+.stat{background:rgba(255,255,255,.05);border-radius:10px;padding:.35rem .7rem;font-size:.82rem}.stat b{color:var(--gold)}
+.wps{list-style:none;margin:.8rem 0;border-left:2px solid rgba(227,182,83,.35);padding-left:1rem}
+.wps li{position:relative;padding:.25rem 0;font-size:.9rem}
+.wps li::before{content:"";position:absolute;left:-1.37rem;top:.7rem;width:9px;height:9px;border-radius:50%;background:var(--gold)}
+.wps li small{color:var(--mut)}
+.mapbox{border-radius:14px;overflow:hidden;border:1px solid var(--line);height:300px;margin:.8rem 0;background:var(--panel2)}
+.mapbox iframe{width:100%;height:100%;border:0;display:block}
+.btnrow{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
+.rhead h1{font-size:clamp(1.6rem,5vw,2.4rem);line-height:1.1;margin:.35rem 0 .7rem}
+.tabs{display:flex;gap:.3rem;margin:1.1rem 0;border-bottom:1px solid var(--line);position:sticky;top:57px;z-index:30;background:var(--bg);padding-top:.3rem}
+.tab{padding:.7rem 1rem;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tab.on{color:var(--gold);border-color:var(--gold)}
+.pane{display:none}.pane.on{display:block}
+.day{margin-bottom:.8rem;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.day summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:.9rem;padding:.9rem 1.1rem;background:linear-gradient(135deg,rgba(227,182,83,.12),rgba(63,184,165,.06))}
+.day summary::-webkit-details-marker{display:none}
+.dn{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0b1626;font-weight:700;display:grid;place-items:center;font-family:'Fraunces',serif}
+.day summary b{display:block}.day summary small{color:var(--mut)}
+.dbody{padding:1rem 1.1rem}
+.it{display:grid;grid-template-columns:54px 1fr;gap:.8rem;padding:.55rem 0;border-bottom:1px dashed var(--line)}.it:last-child{border:0}
+.it .tm{font-size:.8rem;color:var(--gold);font-weight:600;padding-top:.15rem}
+.it b{display:block}.it p{color:rgba(255,255,255,.66);font-size:.88rem}
+.it .kid{color:var(--teal);font-size:.84rem;margin-top:.15rem}
+.it a{font-size:.8rem;color:var(--teal);text-decoration:none;font-weight:600}
+.cost{float:right;color:var(--gold);font-size:.82rem;font-weight:600}
+.fcard .frow{margin-bottom:.9rem}.fcard .frow:last-child{margin:0}
+.fcard label{display:block;font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:.4rem}
+.fcard label b{color:var(--gold);margin-left:.4rem;letter-spacing:0}
+.stophead{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin:1.6rem 0 .7rem;flex-wrap:wrap}
+.stophead h3{font-size:1.25rem}.stophead small{color:var(--mut)}
+.hotel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:1rem 1.1rem;margin-bottom:.75rem}
+.hotel:hover{border-color:rgba(227,182,83,.35)}
+.hh{display:flex;justify-content:space-between;gap:1rem}
+.hh h4{font-size:1.05rem}.hh .sub{color:var(--mut);font-size:.84rem}.stars{color:var(--gold)}
+.price{text-align:right}.price b{font-size:1.2rem;color:var(--gold)}.price small{display:block;color:var(--mut);font-size:.75rem}
+.tags{display:flex;flex-wrap:wrap;gap:.35rem;margin:.7rem 0}
+.tag{font-size:.74rem;padding:.2rem .6rem;border-radius:999px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.7)}
+.tag.hit{background:rgba(63,184,165,.18);color:var(--teal);font-weight:600}
+.hotel p{font-size:.88rem;color:rgba(255,255,255,.7)}
+.meta{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;font-size:.82rem;color:var(--mut);margin:.6rem 0}
+.meta b{color:var(--text)}
+.tr{padding:.12rem .55rem;border-radius:999px;font-size:.72rem;font-weight:700}
+.t-budget{background:rgba(63,184,165,.2);color:var(--teal)}.t-mid{background:rgba(227,182,83,.2);color:var(--gold)}.t-premium{background:rgba(255,122,89,.2);color:var(--coral)}.t-luxury{background:rgba(190,140,255,.2);color:#c9a4ff}
+.links{display:flex;flex-wrap:wrap;gap:.4rem}
+.links a{font-size:.8rem;font-weight:600;padding:.4rem .8rem;border-radius:9px;border:1.5px solid rgba(227,182,83,.35);color:var(--gold);text-decoration:none}
+.links a:hover{background:var(--gold);color:#0b1626}
+.links a.alt{border-color:rgba(63,184,165,.4);color:var(--teal)}.links a.alt:hover{background:var(--teal);color:#0b1626}
+.fine{font-size:.78rem;color:var(--mut);margin-top:1rem}
+.empty{text-align:center;padding:2rem 1rem;color:var(--mut)}
+.empty h3{color:var(--text);margin-bottom:.4rem}
+.budget{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.6rem;margin-top:.8rem}
+.budget div{background:rgba(255,255,255,.05);border-radius:12px;padding:.7rem .9rem}.budget small{color:var(--mut);display:block;font-size:.75rem}.budget b{font-size:1.05rem}
+.budget .tot{background:rgba(227,182,83,.14)}.budget .tot b{color:var(--gold)}
+ul.plain{list-style:none}ul.plain li{padding:.3rem 0 .3rem 1.2rem;position:relative;font-size:.9rem;color:rgba(255,255,255,.75)}ul.plain li::before{content:"✦";position:absolute;left:0;color:var(--teal);font-size:.6rem;top:.55rem}
+.modal{position:fixed;inset:0;z-index:100;background:rgba(5,10,18,.72);display:grid;place-items:center;padding:1rem;overflow:auto}
+.modal[hidden]{display:none}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:1.4rem;width:100%;max-width:480px;max-height:92vh;overflow:auto}
+.sheet h2{margin-bottom:.4rem}.sheet p{color:var(--mut);font-size:.88rem;margin-bottom:1rem}
+#toast{position:fixed;left:50%;bottom:calc(1.2rem + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#fff;color:#0b1626;padding:.7rem 1.1rem;border-radius:12px;font-weight:600;font-size:.9rem;opacity:0;pointer-events:none;transition:all .25s;z-index:200;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}#toast.err{background:var(--coral);color:#fff}
+@media print{body{background:#fff;color:#000}body::before,.top,.tabs,.btnrow,.navrow,.links,.mapbox,#toast,.actions,.fcard{display:none!important}.pane{display:block!important}.card,.day,.hotel{background:#fff;border-color:#ccc;color:#000}*{color:#000!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal" class="modal" hidden></div>
+<div id="toast"></div>
+<script>
+'use strict';
+/* ───────── helpers ───────── */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const enc=encodeURIComponent;
+const inr=n=>'₹'+Math.round(+n||0).toLocaleString('en-IN');
+const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const addDays=(iso,n)=>{const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const fmtDate=iso=>{try{return new Date(iso+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})}catch(e){return iso||''}};
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const IN_APP=/RouteGuruApp/.test(navigator.userAgent);
+
+/* ───────── constants ───────── */
+const MODES=[
+ {id:'car',label:'Car',icon:'🚗',dir:'d',gm:'driving',em:'driving'},
+ {id:'bike',label:'Bike',icon:'🏍️',dir:'d',gm:'driving',em:'driving'},
+ {id:'train',label:'Train',icon:'🚆',dir:'r',gm:'transit',em:'transit'},
+ {id:'bus',label:'Bus',icon:'🚌',dir:'r',gm:'transit',em:'transit'},
+ {id:'flight',label:'Flight',icon:'✈️',dir:'',gm:'transit',em:'flying'}];
+const ROUTE_PREFS=['Fastest','Scenic','Fewest tolls','Avoid night driving'];
+const INTERESTS=['Sightseeing','Local food','Nature','Adventure','Culture & history','Shopping','Beaches','Spiritual','Photography','Nightlife','Wellness'];
+const AMEN=[
+ {k:'pool',l:'Pool',i:'🏊'},{k:'spa',l:'Spa',i:'💆'},{k:'breakfast',l:'Breakfast',i:'🥐'},{k:'wifi',l:'Wi-Fi',i:'📶'},
+ {k:'parking',l:'Parking',i:'🅿️'},{k:'gym',l:'Gym',i:'🏋️'},{k:'kid-friendly',l:'Kid-friendly',i:'🧒'},{k:'pet-friendly',l:'Pet-friendly',i:'🐶'},
+ {k:'view',l:'Scenic view',i:'🌄'},{k:'shuttle',l:'Shuttle',i:'🚐'},{k:'restaurant',l:'Restaurant',i:'🍽️'}];
+const TIERS=[
+ {id:'budget',label:'Budget',range:'up to ₹3,000',def:2500},
+ {id:'mid',label:'Mid-range',range:'₹3,000 – 7,000',def:6000},
+ {id:'premium',label:'Premium',range:'₹7,000 – 15,000',def:12000},
+ {id:'luxury',label:'Luxury',range:'₹15,000 +',def:40000}];
+const tierOf=p=>p<3000?'budget':p<7000?'mid':p<15000?'premium':'luxury';
+const tierLabel=t=>TIERS.find(x=>x.id===t).label;
+const SCOPES=[
+ {id:'route',ic:'🗺️',t:'Route only',d:'Route options with waypoints, distance, time, and a Google Maps view.'},
+ {id:'itin',ic:'📅',t:'Route + Itinerary',d:'Adds a day-by-day plan with timings, food stops and a cost estimate.'},
+ {id:'full',ic:'🏨',t:'Route + Itinerary + Hotel bookings',d:'Everything above, plus hotels for each overnight stop, filtered by your budget and luxuries.'}];
+const TYPE_ICON={drive:'🚗',sight:'🏛️',food:'🍽️',stay:'🛏️',activity:'🎯',rest:'☕'};
+const SYSTEM="You are RouteGuru, an expert trip planner for India and the rest of the world. Reply with ONE valid JSON object only: no markdown, no code fences, no commentary. Use real, well-known places. Distances, durations and prices are realistic estimates, rounded. Currency is INR (₹). If you are not sure a place exists, leave it out.";
+const SAVE_KEYS=['id','start','end','via','mode','depart','days','adults','kids','kidAges','pace','diet','interests','routePrefs','tier','maxPrice','minStars','amenities','rooms','roomsTouched','scope','routes','route','itin','hotels'];
+
+/* ───────── state ───────── */
+let cfg=Object.assign({anthropicKey:'',model:'claude-sonnet-5-5',googleKey:''},LS.get('tg_cfg',{}));
+const defaults=()=>({view:'home',step:0,tab:'route',id:null,start:'',end:'',via:'',mode:'car',depart:addDays(today(),14),days:4,
+ adults:2,kids:0,kidAges:'',pace:'Balanced',diet:'Any',interests:new Set(['Sightseeing','Local food']),routePrefs:new Set(),
+ tier:'mid',maxPrice:6000,minStars:3,amenities:new Set(['breakfast','wifi']),rooms:1,roomsTouched:false,scope:'full',
+ routes:[],route:null,itin:null,hotels:null,itinErr:'',hotelsErr:'',busy:{},previewIdx:-1,loadMsg:''});
+let S=defaults();
+let H={maxPrice:6000,minStars:0,amen:new Set(),sort:'match'};
+let REQ=0;
+
+/* ───────── small UI helpers ───────── */
+let toastT;
+function toast(msg,err){const t=$('#toast');t.textContent=msg;t.className='show'+(err?' err':'');clearTimeout(toastT);toastT=setTimeout(()=>t.className='',err?5000:2600)}
+const chip=(on,fn,label,cls='')=>`<button type="button" class="chip ${cls} ${on?'on':''}" onclick="${fn}">${label}</button>`;
+const stepper=(k,min,max)=>`<div class="stepper"><button type="button" aria-label="less" onclick="adj('${k}',-1,${min},${max})">−</button><output>${S[k]}</output><button type="button" aria-label="more" onclick="adj('${k}',1,${min},${max})">+</button></div>`;
+function adj(k,d,a,b){S[k]=clamp(S[k]+d,a,b);if(k==='adults'&&!S.roomsTouched)S.rooms=Math.max(1,Math.ceil(S.adults/2));if(k==='rooms')S.roomsTouched=true;if(k==='kids'&&!S.kids)S.kidAges='';render()}
+function setv(k,v){S[k]=v;render()}
+function tog(k,v){S[k].has(v)?S[k].delete(v):S[k].add(v);render()}
+function setTier(id){S.tier=id;S.maxPrice=TIERS.find(t=>t.id===id).def;render()}
+const kidAges=()=>{const a=String(S.kidAges).split(/[ ,]+/).map(Number).filter(n=>n>=0&&n<=17);while(a.length<S.kids)a.push(8);return a.slice(0,S.kids)};
+const loader=msg=>`<div class="mini"><span class="g">🧭</span><span>${esc(msg)}</span></div>`;
+const cta=(t,d,btn,fn,err)=>`<div class="card empty"><h3>${esc(t)}</h3><p>${esc(d)}</p>${err?`<div class="banner err" style="text-align:left">⚠️ ${esc(err)}</div>`:''}<div style="margin-top:1rem"><button class="btn gold" onclick="${fn}">${esc(btn)}</button></div></div>`;
+
+/* ───────── demo mode (no keys needed; clearly labelled sample data) ───────── */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const DEMO={
+ routes(){
+  const n=Math.max(0,S.days-1),stay=n?[{place:S.end,nights:n}]:[];
+  const via=S.via?[{name:S.via,kind:'stop',note:'Your requested stop'}]:[];
+  const mk=(name,summary,km,h,diff,best,cost,tolls,hl)=>({name,summary,distanceKm:km,durationHours:h,difficulty:diff,bestFor:best,estCostInr:{transport:cost,tolls},highlights:hl,waypoints:via,overnightStops:stay});
+  return{routes:[
+   mk('Fastest route (sample)','Demo data: the quickest way between your two points.',420,8,'Easy','Saving time',4200,800,['Sample highlight A','Sample highlight B']),
+   mk('Scenic route (sample)','Demo data: a slower route with more views.',470,10,'Moderate','Scenery',4800,300,['Sample highlight C']),
+   mk('Balanced route (sample)','Demo data: a mix of speed and sights.',440,9,'Easy','Families',4400,500,['Sample highlight D'])]};
+ },
+ itin(){
+  const days=[];
+  for(let d=1;d<=S.days;d++)days.push({day:d,theme:d===1?'Travel day':d===S.days?'Final day':'Explore '+S.end,overnight:d<S.days?S.end:'',items:[
+   {time:'08:00',type:'drive',title:d===1?'Depart '+S.start:'Breakfast and check-out',note:'Sample item for testing the app.',place:d===1?S.start:S.end,costInr:d===1?1500:0,kidTip:S.kids?'Pack snacks and games for the kids.':''},
+   {time:'13:00',type:'food',title:'Lunch at a local favourite (sample)',note:'Demo data.',place:S.end+' restaurants',costInr:900,kidTip:''},
+   {time:'16:00',type:'sight',title:'Explore '+S.end+' (sample)',note:'Demo data.',place:S.end+' tourist attractions',costInr:500,kidTip:''},
+   {time:'20:00',type:'stay',title:'Dinner and rest',note:'Demo data.',place:S.end,costInr:1200,kidTip:''}]});
+  const b={transport:5000,food:S.days*2500,activities:S.days*800,stay:Math.max(1,S.days-1)*S.rooms*5000};b.total=b.transport+b.food+b.activities+b.stay;
+  return{title:S.start+' to '+S.end+' (demo trip)',summary:'This is sample data so you can try every screen without API keys.',days,budget:b,tips:['Demo tip: book popular stays early.','Demo tip: carry some cash.'],packing:['Sample item: sunscreen','Sample item: rain jacket']};
+ },
+ hotels(){
+  const T=[['Budget Stay',2,1800,['wifi','parking'],3.9],['Comfort Inn',3,3800,['wifi','breakfast','parking','kid-friendly'],4.1],['Garden Resort',4,6200,['pool','breakfast','wifi','kid-friendly','restaurant'],4.3],['Grand Plaza',4,11000,['pool','gym','spa','breakfast','wifi','shuttle','restaurant'],4.5],['Royal Palace',5,26000,['pool','spa','gym','breakfast','wifi','view','shuttle','restaurant','pet-friendly'],4.7]];
+  return{stops:stopsList().map(s=>({place:s.place,hotels:T.map(t=>({name:t[0]+' '+s.place+' (sample)',stars:t[1],area:'City centre',pricePerNightInr:t[2],rating:t[4],amenities:t[3],why:'Sample hotel for testing the filters.'}))}))};
+ }
+};
+const demoBanner=()=>cfg.demo?`<div class="banner">🧪 <div><b>Demo mode.</b> Everything here is sample data, not real routes, hotels or prices. Turn it off in Settings and add your keys for real plans.</div></div>`:'';
+
+/* ───────── Claude ───────── */
+function parseJSON(t){t=String(t).replace(/```json|```/g,'').trim();const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('Could not read the AI response. Please try again.');return JSON.parse(t.slice(a,b+1))}
+async function askClaude(prompt,maxTokens,kind){
+ if(cfg.demo){await sleep(900);return DEMO[kind]()}
+ if(!cfg.anthropicKey){openSettings(true);throw new Error('Add your Anthropic API key in Settings first, or turn on Demo mode.')}
+ const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),200000);
+ let res;
+ try{res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:ctl.signal,
+  headers:{'content-type':'application/json','x-api-key':cfg.anthropicKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+  body:JSON.stringify({model:cfg.model,max_tokens:maxTokens,system:SYSTEM,messages:[{role:'user',content:prompt}]})});}
+ catch(e){throw new Error(e.name==='AbortError'?'The request took too long. Try fewer days.':'Network error. Check your internet connection.')}
+ finally{clearTimeout(to)}
+ const data=await res.json().catch(()=>({}));
+ if(!res.ok){if(res.status===401)throw new Error('Your Anthropic API key was rejected. Check it in Settings.');throw new Error((data.error&&data.error.message)||('Request failed ('+res.status+')'))}
+ if(data.stop_reason==='max_tokens')throw new Error('The answer was too long and got cut off. Try fewer days.');
+ return parseJSON((data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join(''));
+}
+
+/* ───────── prompts ───────── */
+const travellersLine=()=>`${S.adults} adult${S.adults>1?'s':''}`+(S.kids?` and ${S.kids} kid${S.kids>1?'s':''} (ages ${kidAges().join(', ')})`:'');
+const modeObj=()=>MODES.find(m=>m.id===S.mode);
+function stopsList(){const r=(S.route&&S.route.overnightStops)||[];const l=r.filter(s=>s&&s.place).map(s=>({place:String(s.place),nights:Math.max(1,Math.round(+s.nights||1))}));return l.length?l:[{place:S.end,nights:Math.max(1,S.days-1)}]}
+function routePrompt(){return `Today is ${today()}. Plan route options.
+From: ${S.start}
+To: ${S.end}
+Travel mode: ${modeObj().label}
+Departure date: ${S.depart}
+Trip length: ${S.days} day(s)
+Travellers: ${travellersLine()}
+Route preferences: ${[...S.routePrefs].join(', ')||'none'}
+${S.via?'Must pass via: '+S.via:''}
+Return exactly 3 genuinely different route options as JSON:
+{"routes":[{"name":"short name","summary":"1-2 sentences","distanceKm":0,"durationHours":0,"difficulty":"Easy|Moderate|Hard","bestFor":"short phrase","estCostInr":{"transport":0,"tolls":0},"highlights":["",""],"waypoints":[{"name":"place name searchable on Google Maps","kind":"stop|viewpoint|food|fuel","note":"short"}],"overnightStops":[{"place":"town or city","nights":1}]}]}
+Rules: waypoints are in travel order, 2 to 6 of them, excluding start and end. overnightStops: total nights must equal ${Math.max(0,S.days-1)}; the last one is normally the destination; use [] when the trip is 1 day. estCostInr.transport is the total for the whole group (fuel for car/bike; tickets for train/bus/flight). tolls is 0 unless driving.`}
+function itinPrompt(){const r=S.route;return `Create a day-by-day itinerary.
+Route: ${S.start} → ${(r.waypoints||[]).map(w=>w.name).join(' → ')} → ${S.end} by ${modeObj().label} (${r.name})
+Overnight stops: ${stopsList().map(s=>s.place+' ('+s.nights+'n)').join(', ')}
+Trip: ${S.days} days starting ${S.depart}; consider season, weather and opening days.
+Travellers: ${travellersLine()}
+Pace: ${S.pace}. Interests: ${[...S.interests].join(', ')||'general'}. Food: ${S.diet}. Budget level: ${tierLabel(S.tier)}.
+Return JSON: {"title":"creative trip title","summary":"2 sentences","days":[{"day":1,"theme":"","overnight":"place","items":[{"time":"08:00","type":"drive|sight|food|stay|activity|rest","title":"","note":"1-2 helpful sentences","place":"name + city, searchable on Google Maps","costInr":0,"kidTip":""}]}],"budget":{"transport":0,"food":0,"activities":0,"stay":0,"total":0},"tips":["","",""],"packing":["","",""]}
+Rules: exactly ${S.days} days, 4 to 6 items per day in time order. costInr is for the whole group (0 if free). kidTip only when kids are travelling, else "". Budget totals are for the whole group for the whole trip.`}
+function hotelsPrompt(){return `Suggest hotels for each overnight stop of this trip.
+Stops: ${stopsList().map(s=>s.place+' ('+s.nights+' night'+(s.nights>1?'s':'')+')').join('; ')}
+Check-in from ${S.depart}. Guests: ${travellersLine()}. Rooms: ${S.rooms}.
+Preferences: budget level ${tierLabel(S.tier)} (target up to ${inr(S.maxPrice)} per room per night), minimum ${S.minStars||'any'} stars, wanted amenities: ${[...S.amenities].join(', ')||'none'}.
+For each stop return up to 6 real, well-known properties across different price levels, with at least 2 inside the target budget.
+JSON: {"stops":[{"place":"","hotels":[{"name":"","stars":3,"area":"neighbourhood","pricePerNightInr":4500,"rating":4.2,"amenities":["pool"],"why":"one sentence on why it suits this group"}]}]}
+Rules: amenities may only use: pool, spa, breakfast, wifi, parking, gym, kid-friendly, pet-friendly, view, shuttle, restaurant. pricePerNightInr is a typical rate for one double room on those dates. Only include properties you are confident exist; fewer is fine.`}
+
+/* ───────── maps ───────── */
+function mapPoints(r){return [S.start,...(r.waypoints||[]).map(w=>w.name),S.end]}
+function mapEmbed(r){
+ const m=modeObj(),pts=mapPoints(r);
+ if(cfg.googleKey){
+  const wps=pts.slice(1,-1).join('|');
+  return `https://www.google.com/maps/embed/v1/directions?key=${enc(cfg.googleKey)}&origin=${enc(S.start)}&destination=${enc(S.end)}${wps&&m.em==='driving'?'&waypoints='+enc(wps):''}&mode=${m.em}`;
+ }
+ return `https://maps.google.com/maps?saddr=${enc(S.start)}&daddr=${pts.slice(1).map(enc).join('+to:')}${m.dir?'&dirflg='+m.dir:''}&output=embed`;
+}
+function mapsLink(r){
+ const m=modeObj(),pts=mapPoints(r),wps=pts.slice(1,-1).join('|');
+ return `https://www.google.com/maps/dir/?api=1&origin=${enc(S.start)}&destination=${enc(S.end)}${wps&&m.gm==='driving'?'&waypoints='+enc(wps):''}&travelmode=${m.gm}`;
+}
+const placeLink=q=>`https://www.google.com/maps/search/?api=1&query=${enc(q)}`;
+function transportLink(){
+ if(S.mode==='flight')return ['Search flights on Google',`https://www.google.com/travel/flights?q=${enc(`Flights from ${S.start} to ${S.end} on ${S.depart}`)}`];
+ if(S.mode==='train')return ['Book on IRCTC','https://www.irctc.co.in/nget/train-search'];
+ if(S.mode==='bus')return ['Find buses on redBus','https://www.redbus.in/'];
+ return null;
+}
+
+/* ───────── autocomplete (Google Places if key set, else OpenStreetMap) ───────── */
+async function suggest(q){
+ if(cfg.googleKey){
+  try{const r=await fetch('https://places.googleapis.com/v1/places:autocomplete',{method:'POST',headers:{'Content-Type':'application/json','X-Goog-Api-Key':cfg.googleKey},body:JSON.stringify({input:q})});
+   const j=await r.json();
+   if(r.ok&&j.suggestions)return j.suggestions.filter(s=>s.placePrediction).map(s=>{const p=s.placePrediction;return{main:(p.structuredFormat&&p.structuredFormat.mainText&&p.structuredFormat.mainText.text)||p.text.text,sub:(p.structuredFormat&&p.structuredFormat.secondaryText&&p.structuredFormat.secondaryText.text)||'',full:p.text.text}})}catch(e){}
+ }
+ const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&q='+enc(q));
+ const j=await r.json();
+ return j.map(p=>{const parts=String(p.display_name).split(', ');return{main:parts[0],sub:parts.slice(1,4).join(', '),full:parts.slice(0,3).join(', ')}});
+}
+function attachAC(input){
+ const box=document.createElement('div');box.className='ac';input.parentNode.appendChild(box);
+ let t,seq=0;
+ input.addEventListener('input',()=>{clearTimeout(t);const q=input.value.trim();if(q.length<3){box.style.display='none';return}
+  t=setTimeout(async()=>{const my=++seq;try{const r=await suggest(q);if(my!==seq)return;box._r=r;
+   box.innerHTML=r.map((p,i)=>`<div class="aci" data-i="${i}"><b>${esc(p.main)}</b><small>${esc(p.sub)}</small></div>`).join('')+`<div class="acsrc">${cfg.googleKey?'Google Places':'OpenStreetMap'}</div>`;
+   box.style.display=r.length?'block':'none'}catch(e){box.style.display='none'}},450)});
+ box.addEventListener('pointerdown',e=>{const el=e.target.closest('.aci');if(!el)return;e.preventDefault();const p=box._r[+el.dataset.i];input.value=p.full;S[input.id]=p.full;box.style.display='none'});
+ input.addEventListener('blur',()=>setTimeout(()=>box.style.display='none',180));
+}
+function useLoc(){
+ if(!navigator.geolocation)return toast('Location is not available on this device.',true);
+ toast('Getting your location…');
+ navigator.geolocation.getCurrentPosition(async pos=>{
+  try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&lat=${pos.coords.latitude}&lon=${pos.coords.longitude}`);const j=await r.json();const a=j.address||{};
+   const name=[a.city||a.town||a.village||a.county,a.state].filter(Boolean).join(', ')||j.display_name;S.start=name;$('#start').value=name;toast('Start set to '+name)}
+  catch(e){toast('Could not look up the name of your location.',true)}
+ },()=>toast('Location permission was denied.',true),{timeout:15000});
+}
+
+/* ───────── views ───────── */
+function topbar(){return `<header class="top"><button class="brand" onclick="goHome()"><span class="logo">🧭</span><span>Route<em>Guru</em></span></button><button class="iconbtn" aria-label="Settings" onclick="openSettings()">⚙️</button></header>`}
+function viewHome(){
+ const trips=LS.get('tg_trips',[]);
+ return `<section class="hero"><div class="eyebrow">Your AI route guru</div><h1>From <em>here</em> to there, planned end to end.</h1>
+ <p>Tell us where you're starting, where you're headed and who's coming. Get route options, a day-by-day itinerary and hotels that fit your budget.</p>
+ <div class="btnrow" style="margin-top:1.4rem"><button class="btn gold" onclick="startWizard()">Plan a new trip →</button>${DEFERRED_INSTALL?'<button class="btn ghost" onclick="installApp()">⬇️ Install app</button>':''}</div></section>
+ ${demoBanner()}
+ ${cfg.anthropicKey||cfg.demo?'':`<div class="banner">🔑 <div><b>One-time setup:</b> add your Anthropic API key in Settings (⚙️) so the app can plan trips, or try the whole app first with sample data.<div class="btnrow"><button class="btn gold sm" onclick="openSettings(true)">Add keys</button><button class="btn ghost sm" onclick="setDemo(true)">Try Demo mode</button></div></div></div>`}
+ <div class="feat"><div>🗺️<b>Route options</b><span>Three real routes with waypoints, distance and cost, shown on Google Maps.</span></div><div>📅<b>Itinerary</b><span>Day-by-day plan built around your group, kids and pace.</span></div><div>🏨<b>Hotel finder</b><span>Filter by budget, stars and luxuries, then jump to Booking.com or Agoda.</span></div></div>
+ ${trips.length?`<div class="sect"><h2>Saved trips</h2><i></i></div>${trips.map(t=>`<div class="trip"><button style="flex:1;text-align:left" onclick="openTrip('${esc(t.id)}')"><b>${esc(t.title)}</b><small>${esc(t.s.days)} days · ${esc(fmtDate(t.s.depart))} · ${esc(t.s.route?t.s.route.name:'')}</small></button><button class="iconbtn" aria-label="Delete trip" onclick="delTrip('${esc(t.id)}')">🗑️</button></div>`).join('')}`:''}`;
+}
+function step0(){return `<h2>Where are you going?</h2><p class="lead">Start and end points are searched on ${cfg.googleKey?'Google Places':'OpenStreetMap (add a Google key in Settings for Google Places)'}.</p>
+ <div class="field"><label>Start</label><input id="start" value="${esc(S.start)}" placeholder="City or place" autocomplete="off" oninput="S.start=this.value"><button type="button" class="locbtn" onclick="useLoc()">📍 Use my location</button></div>
+ <div class="field"><label>Destination</label><input id="end" value="${esc(S.end)}" placeholder="City or place" autocomplete="off" oninput="S.end=this.value"></div>
+ <div class="field"><label>Travel by</label><div class="chips">${MODES.map(m=>chip(S.mode===m.id,`setv('mode','${m.id}')`,m.icon+' '+m.label,'lg')).join('')}</div></div>
+ <div class="row2"><div class="field"><label>Departure date</label><input type="date" id="depart" value="${S.depart}" min="${today()}" oninput="S.depart=this.value"></div>
+ <div class="field"><label>Trip length (days)</label>${stepper('days',1,21)}</div></div>
+ <div class="field"><label>Route preference (optional)</label><div class="chips">${ROUTE_PREFS.map(p=>chip(S.routePrefs.has(p),`tog('routePrefs','${esc(p)}')`,esc(p))).join('')}</div></div>
+ <div class="field"><label>Must pass via (optional)</label><input id="via" value="${esc(S.via)}" placeholder="A city or landmark on the way" autocomplete="off" oninput="S.via=this.value"></div>`}
+function step1(){return `<h2>Who's travelling?</h2><p class="lead">We use this to size rooms, pick kid-friendly stops and set the pace.</p>
+ <div class="row2"><div class="field"><label>Adults</label>${stepper('adults',1,20)}</div><div class="field"><label>Kids (under 18)</label>${stepper('kids',0,10)}</div></div>
+ ${S.kids?`<div class="field"><label>Kids' ages</label><input value="${esc(S.kidAges)}" placeholder="e.g. 4, 9" oninput="S.kidAges=this.value"></div>`:''}
+ <div class="field"><label>Pace</label><div class="chips">${['Relaxed','Balanced','Packed'].map(p=>chip(S.pace===p,`setv('pace','${p}')`,p)).join('')}</div></div>
+ <div class="field"><label>Interests</label><div class="chips">${INTERESTS.map(p=>chip(S.interests.has(p),`tog('interests','${esc(p)}')`,esc(p))).join('')}</div></div>
+ <div class="field"><label>Food preference</label><div class="chips">${['Any','Vegetarian','Jain','Vegan','Halal'].map(p=>chip(S.diet===p,`setv('diet','${p}')`,p)).join('')}</div></div>`}
+function step2(){return `<h2>Budget &amp; stay</h2><p class="lead">These drive the hotel suggestions. You can fine-tune them again on the hotels tab.</p>
+ <div class="field"><label>Hotel budget</label><div class="tiers">${TIERS.map(t=>`<button type="button" class="tier ${S.tier===t.id?'on':''}" onclick="setTier('${t.id}')"><b>${t.label}</b><small>${t.range} / night</small></button>`).join('')}</div></div>
+ <div class="field"><label>Max per room per night: <span style="color:var(--gold)" id="mpv">${S.maxPrice>=40000?'Any':inr(S.maxPrice)}</span></label><input class="range" type="range" min="1000" max="40000" step="500" value="${S.maxPrice}" oninput="S.maxPrice=+this.value;$('#mpv').textContent=S.maxPrice>=40000?'Any':inr(S.maxPrice)"></div>
+ <div class="row2"><div class="field"><label>Minimum stars</label><div class="chips">${[0,3,4,5].map(n=>chip(S.minStars===n,`setv('minStars',${n})`,n?n+'★+':'Any')).join('')}</div></div>
+ <div class="field"><label>Rooms</label>${stepper('rooms',1,10)}</div></div>
+ <div class="field"><label>Luxuries &amp; amenities you want</label><div class="chips">${AMEN.map(a=>chip(S.amenities.has(a.k),`tog('amenities','${a.k}')`,a.i+' '+a.l)).join('')}</div></div>`}
+function step3(){return `<h2>What should we plan?</h2><p class="lead">${esc(S.start)} → ${esc(S.end)} · ${S.days} day${S.days>1?'s':''} · ${esc(travellersLine())}</p>
+ ${SCOPES.map(s=>`<button type="button" class="scope ${S.scope===s.id?'on':''}" onclick="setv('scope','${s.id}')"><span class="ic">${s.ic}</span><span><b>${s.t}</b><small>${s.d}</small></span></button>`).join('')}
+ <p class="fine">Next, you'll choose from three route options. Your pick then unlocks the rest.</p>`}
+function viewWizard(){
+ const names=['Trip','Travellers','Stay','Plan'];
+ return `<div class="progress">${names.map((n,i)=>`<div class="pstep ${i===S.step?'on':i<S.step?'done':''}">${i+1}. ${n}</div>`).join('')}</div>
+ <div class="card">${[step0,step1,step2,step3][S.step]()}</div>
+ <div class="navrow">${S.step?'<button class="btn ghost" onclick="prev()">← Back</button>':'<span></span>'}<button class="btn gold" onclick="next()">${S.step===3?'Find routes →':'Continue →'}</button></div>`;
+}
+function viewLoading(){return `<div class="loading"><span class="g">🧭</span><h2 style="margin-top:1rem">Working on it…</h2><p>${esc(S.loadMsg)}</p></div>`}
+function viewRoutes(){
+ return `${demoBanner()}<div class="eyebrow">Step 2 of 2</div><h2 style="font-size:1.8rem;margin:.3rem 0 .3rem">Choose your route</h2><p style="color:var(--mut);margin-bottom:1rem">${esc(S.start)} → ${esc(S.end)} by ${esc(modeObj().label.toLowerCase())}. Pick one to continue${S.scope==='route'?'':' — then we will build '+(S.scope==='full'?'your itinerary and hotel options':'your itinerary')}.</p>
+ ${S.routes.map((r,i)=>`<article class="card route"><div class="eyebrow">Option ${i+1} · ${esc(r.difficulty||'')}</div><h3>${esc(r.name)}</h3><p style="color:var(--mut);margin-top:.2rem">${esc(r.summary)}</p>
+ <div class="stats"><span class="stat"><b>${esc(r.distanceKm)}</b> km</span><span class="stat"><b>${esc(r.durationHours)}</b> h</span><span class="stat">Transport <b>${inr(r.estCostInr&&r.estCostInr.transport)}</b></span>${r.estCostInr&&+r.estCostInr.tolls?`<span class="stat">Tolls <b>${inr(r.estCostInr.tolls)}</b></span>`:''}${r.bestFor?`<span class="stat">Best for <b>${esc(r.bestFor)}</b></span>`:''}</div>
+ <ul class="wps"><li><b>${esc(S.start)}</b></li>${(r.waypoints||[]).map(w=>`<li>${esc(w.name)} <small>${esc(w.note||'')}</small></li>`).join('')}<li><b>${esc(S.end)}</b></li></ul>
+ ${S.previewIdx===i?`<div class="mapbox"><iframe src="${esc(mapEmbed(r))}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>`:''}
+ <div class="btnrow"><button class="btn gold" onclick="pickRoute(${i})">Select this route</button><button class="btn ghost" onclick="prevMap(${i})">🗺️ ${S.previewIdx===i?'Hide map':'Preview on map'}</button></div></article>`).join('')}
+ <div class="navrow"><button class="btn ghost" onclick="backToWizard()">← Change trip details</button><button class="btn ghost" onclick="findRoutes()">↻ New options</button></div>`;
+}
+function paneRoute(){
+ const r=S.route,t=transportLink();
+ return `<div class="card"><p style="color:var(--mut)">${esc(r.summary)}</p>
+ <div class="stats"><span class="stat"><b>${esc(r.distanceKm)}</b> km</span><span class="stat"><b>${esc(r.durationHours)}</b> h</span><span class="stat">Transport <b>${inr(r.estCostInr&&r.estCostInr.transport)}</b></span>${r.estCostInr&&+r.estCostInr.tolls?`<span class="stat">Tolls <b>${inr(r.estCostInr.tolls)}</b></span>`:''}</div>
+ <div class="mapbox"><iframe src="${esc(mapEmbed(r))}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+ <div class="btnrow"><a class="btn gold sm" target="_blank" rel="noopener" href="${esc(mapsLink(r))}">Open in Google Maps ↗</a>${t?`<a class="btn ghost sm" target="_blank" rel="noopener" href="${esc(t[1])}">${esc(t[0])} ↗</a>`:''}</div></div>
+ <div class="card"><h3 style="margin-bottom:.4rem">Stops along the way</h3><ul class="wps"><li><b>${esc(S.start)}</b> <small>${esc(fmtDate(S.depart))}</small></li>${(r.waypoints||[]).map(w=>`<li><a href="${esc(placeLink(w.name+' '+S.end))}" target="_blank" rel="noopener" style="text-decoration:none">${esc(w.name)}</a> <small>${esc(w.note||'')}</small></li>`).join('')}<li><b>${esc(S.end)}</b></li></ul>
+ ${(r.highlights||[]).length?`<h3 style="margin:1rem 0 .3rem;font-size:1.05rem">Highlights</h3><ul class="plain">${r.highlights.map(h=>`<li>${esc(h)}</li>`).join('')}</ul>`:''}
+ <h3 style="margin:1rem 0 .3rem;font-size:1.05rem">Overnight stays</h3><ul class="plain">${stopsList().map(s=>`<li>${esc(s.place)} — ${s.nights} night${s.nights>1?'s':''}</li>`).join('')}</ul></div>`;
+}
+function paneItin(){
+ if(S.busy.itin)return loader('Building your day-by-day itinerary… this can take a minute.');
+ if(!S.itin)return cta('Day-by-day itinerary','Timings, food stops, kid tips and a cost estimate for your whole group.','Build itinerary','loadItin()',S.itinErr);
+ const it=S.itin,b=it.budget||{};
+ return `<div class="card"><p>${esc(it.summary)}</p>
+ <div class="budget">${[['Transport',b.transport],['Stay',b.stay],['Food',b.food],['Activities',b.activities]].map(x=>`<div><small>${x[0]}</small><b>${inr(x[1])}</b></div>`).join('')}<div class="tot"><small>Estimated total</small><b>${inr(b.total)}</b></div></div></div>
+ <div style="margin-top:1rem">${(it.days||[]).map((d,i)=>`<details class="day" ${i===0?'open':''}><summary><span class="dn">${esc(d.day)}</span><span><b>${esc(d.theme||'Day '+d.day)}</b><small>${esc(fmtDate(addDays(S.depart,i)))}${d.overnight?' · Overnight: '+esc(d.overnight):''}</small></span></summary>
+ <div class="dbody">${(d.items||[]).map(x=>`<div class="it"><div class="tm">${esc(x.time)}</div><div>${+x.costInr?`<span class="cost">${inr(x.costInr)}</span>`:''}<b>${TYPE_ICON[x.type]||'📍'} ${esc(x.title)}</b><p>${esc(x.note)}</p>${x.kidTip?`<div class="kid">🧒 ${esc(x.kidTip)}</div>`:''}${x.place?`<a href="${esc(placeLink(x.place))}" target="_blank" rel="noopener">📍 Google Maps ↗</a>`:''}</div></div>`).join('')}</div></details>`).join('')}</div>
+ ${(it.tips||[]).length?`<div class="card"><h3 style="margin-bottom:.4rem">Tips</h3><ul class="plain">${it.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}
+ ${(it.packing||[]).length?`<div class="card"><h3 style="margin-bottom:.4rem">Pack this</h3><ul class="plain">${it.packing.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}`;
+}
+/* hotels */
+function initH(){H={maxPrice:S.maxPrice,minStars:S.minStars,amen:new Set(S.amenities),sort:'match'}}
+function hotelStops(){
+ const rs=stopsList();const offs=[];let cum=0;rs.forEach(r=>{offs.push(cum);cum+=r.nights});
+ return ((S.hotels&&S.hotels.stops)||[]).map((st,i)=>{
+  let idx=rs.findIndex(r=>norm(r.place)&&(norm(r.place).includes(norm(st.place))||norm(st.place).includes(norm(r.place))));if(idx<0)idx=Math.min(i,rs.length-1);
+  const nights=rs[idx].nights,ci=addDays(S.depart,offs[idx]);
+  return{place:st.place||rs[idx].place,nights,checkIn:ci,checkOut:addDays(ci,nights),hotels:(st.hotels||[]).map(h=>({...h,stars:clamp(Math.round(+h.stars||0),0,5),price:+h.pricePerNightInr||0,rating:+h.rating||0,am:(h.amenities||[]).map(String)}))};
+ });
+}
+const bookingUrl=(h,s)=>{let u=`https://www.booking.com/searchresults.html?ss=${enc(h.name+' '+s.place)}&checkin=${s.checkIn}&checkout=${s.checkOut}&group_adults=${S.adults}&no_rooms=${S.rooms}&group_children=${S.kids}`;kidAges().forEach(a=>u+='&age='+a);return u};
+const agodaUrl=(h,s)=>`https://www.agoda.com/search?textToSearch=${enc(h.name+' '+s.place)}&checkIn=${s.checkIn}&checkOut=${s.checkOut}&rooms=${S.rooms}&adults=${S.adults}&children=${S.kids}`;
+const googleUrl=(h,s)=>`https://www.google.com/search?q=${enc('book '+h.name+' '+s.place)}`;
+function hotelCard(h,s){
+ const hit=h.am.filter(a=>S.amenities.has(a)).length,total=S.amenities.size,t=tierOf(h.price),cost=h.price*s.nights*S.rooms;
+ return `<article class="hotel"><div class="hh"><div><h4>${esc(h.name)}</h4><div class="sub"><span class="stars">${'★'.repeat(h.stars)}</span>${h.area?' · '+esc(h.area):''}${h.rating?' · ⭐ '+h.rating.toFixed(1):''}</div></div><div class="price"><b>${inr(h.price)}</b><small>per room / night</small></div></div>
+ <div class="tags">${h.am.map(a=>{const m=AMEN.find(x=>x.k===a);return `<span class="tag ${S.amenities.has(a)?'hit':''}">${m?m.i+' '+m.l:esc(a)}</span>`}).join('')}</div>
+ <p>${esc(h.why)}</p>
+ <div class="meta"><span class="tr t-${t}">${tierLabel(t)}</span><span>${s.nights} night${s.nights>1?'s':''} × ${S.rooms} room${S.rooms>1?'s':''} ≈ <b>${inr(cost)}</b></span>${total?`<span>✓ ${hit} of ${total} of your amenities</span>`:''}</div>
+ <div class="links"><a href="${esc(bookingUrl(h,s))}" target="_blank" rel="noopener">Booking.com ↗</a><a href="${esc(agodaUrl(h,s))}" target="_blank" rel="noopener">Agoda ↗</a><a class="alt" href="${esc(googleUrl(h,s))}" target="_blank" rel="noopener">Google ↗</a><a class="alt" href="${esc(placeLink(h.name+' '+s.place))}" target="_blank" rel="noopener">Maps ↗</a></div></article>`;
+}
+function hFilters(){return `<div class="card fcard">
+ <div class="frow"><label>Max price per room / night <b id="hmp">${H.maxPrice>=40000?'Any':inr(H.maxPrice)}</b></label><input class="range" type="range" min="1000" max="40000" step="500" value="${H.maxPrice}" oninput="H.maxPrice=+this.value;$('#hmp').textContent=H.maxPrice>=40000?'Any':inr(H.maxPrice);refreshHList()"></div>
+ <div class="frow"><label>Stars</label><div class="chips">${[0,3,4,5].map(n=>chip(H.minStars===n,`H.minStars=${n};refreshHotels()`,n?n+'★+':'Any')).join('')}</div></div>
+ <div class="frow"><label>Must-have amenities</label><div class="chips">${AMEN.map(a=>chip(H.amen.has(a.k),`togH('${a.k}')`,a.i+' '+a.l)).join('')}</div></div>
+ <div class="frow"><label>Sort by</label><div class="chips">${[['match','Best match'],['price','Lowest price'],['rating','Top rated'],['stars','Most stars']].map(x=>chip(H.sort===x[0],`H.sort='${x[0]}';refreshHotels()`,x[1])).join('')}</div></div></div>`}
+function hList(){
+ const stops=hotelStops();let shown=0,all=0;
+ const html=stops.map(s=>{
+  all+=s.hotels.length;
+  let l=s.hotels.filter(h=>(H.maxPrice>=40000||h.price<=H.maxPrice)&&h.stars>=H.minStars&&[...H.amen].every(a=>h.am.includes(a)));
+  const mt=h=>h.am.filter(a=>S.amenities.has(a)).length;
+  l.sort((a,b)=>H.sort==='price'?a.price-b.price:H.sort==='rating'?b.rating-a.rating:H.sort==='stars'?b.stars-a.stars:(mt(b)-mt(a))||(a.price-b.price));
+  shown+=l.length;
+  return `<div class="stophead"><h3>📍 ${esc(s.place)}</h3><small>${esc(fmtDate(s.checkIn))} → ${esc(fmtDate(s.checkOut))} · ${s.nights} night${s.nights>1?'s':''} · ${S.rooms} room${S.rooms>1?'s':''}</small></div>`+
+   (l.length?l.map(h=>hotelCard(h,s)).join(''):`<div class="card empty"><p>No hotels here match your filters.</p></div>`);
+ }).join('');
+ return `<p class="fine" style="margin:.2rem 0 0">Showing ${shown} of ${all} hotels</p>${html}${shown?'':`<div class="empty"><button class="btn ghost" onclick="H.amen=new Set();H.minStars=0;H.maxPrice=40000;refreshHotels()">Clear filters</button></div>`}`;
+}
+function paneHotels(){
+ if(S.busy.hotels)return loader('Finding hotels that fit your budget and preferences…');
+ if(!S.hotels)return cta('Hotels for every overnight stop','Filter by budget, stars and luxuries, then open Booking.com, Agoda or Google to book.','Find hotels','loadHotels()',S.hotelsErr);
+ if(!(S.hotels.stops||[]).length)return cta('No hotels came back','Try again, or relax your budget and amenity picks.','Try again','loadHotels()','');
+ return `<div id="hfilters">${hFilters()}</div><div id="hlist">${hList()}</div><p class="fine">Hotel names, ratings and prices are AI estimates for planning. Always confirm live availability and price on the booking site; the buttons search for the exact hotel and your dates.</p>`;
+}
+function viewResult(){
+ const r=S.route,m=modeObj();
+ return `${demoBanner()}<div class="rhead"><div class="eyebrow">${m.icon} ${esc(S.start)} → ${esc(S.end)}</div><h1 id="rtitle">${esc((S.itin&&S.itin.title)||r.name)}</h1>
+ <div class="chips"><span class="stat">${S.days} days</span><span class="stat">${esc(fmtDate(S.depart))}</span><span class="stat">${esc(travellersLine())}</span><span class="stat">${esc(r.name)}</span></div></div>
+ <div class="tabs">${[['route','🗺️ Route'],['itin','📅 Itinerary'],['hotels','🏨 Hotels']].map(t=>`<button class="tab ${S.tab===t[0]?'on':''}" data-t="${t[0]}" onclick="setTab('${t[0]}')">${t[1]}</button>`).join('')}</div>
+ <section class="pane ${S.tab==='route'?'on':''}" id="pane-route">${paneRoute()}</section>
+ <section class="pane ${S.tab==='itin'?'on':''}" id="pane-itin">${paneItin()}</section>
+ <section class="pane ${S.tab==='hotels'?'on':''}" id="pane-hotels">${paneHotels()}</section>
+ <div class="btnrow actions" style="margin-top:1.4rem"><button class="btn ghost sm" onclick="share()">📤 Share / copy summary</button>${IN_APP?'':'<button class="btn ghost sm" onclick="window.print()">🖨 Print / PDF</button>'}<button class="btn ghost sm" onclick="startWizard()">＋ New trip</button></div>`;
+}
+function render(){
+ const v={home:viewHome,wizard:viewWizard,loading:viewLoading,routes:viewRoutes,result:viewResult}[S.view]();
+ $('#app').innerHTML=topbar()+`<main class="wrap">${v}</main>`;
+ if(S.view==='wizard'&&S.step===0)['start','end','via'].forEach(id=>attachAC($('#'+id)));
+}
+function refreshPanes(){
+ if(S.view!=='result')return;
+ const a=$('#pane-itin'),b=$('#pane-hotels'),t=$('#rtitle');
+ if(a)a.innerHTML=paneItin();if(b)b.innerHTML=paneHotels();if(t)t.textContent=(S.itin&&S.itin.title)||S.route.name;
+}
+const refreshHList=()=>{const e=$('#hlist');if(e)e.innerHTML=hList()};
+const refreshHotels=()=>{const f=$('#hfilters'),e=$('#hlist');if(f)f.innerHTML=hFilters();if(e)e.innerHTML=hList()};
+function togH(k){H.amen.has(k)?H.amen.delete(k):H.amen.add(k);refreshHotels()}
+function setTab(t){S.tab=t;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+t))}
+
+/* ───────── flow ───────── */
+function goHome(){REQ++;S=Object.assign(defaults(),{});S.view='home';render();scrollTo(0,0)}
+function startWizard(){REQ++;const keep={start:S.start,end:S.end,mode:S.mode};S=defaults();S.view='wizard';S.step=0;render();scrollTo(0,0)}
+function backToWizard(){S.view='wizard';S.step=3;render();scrollTo(0,0)}
+function prev(){if(S.step>0){S.step--;render();scrollTo(0,0)}}
+function next(){
+ if(S.step===0){
+  if(!S.start.trim()||!S.end.trim())return toast('Please enter both a start and a destination.',true);
+  if(norm(S.start)===norm(S.end))return toast('Start and destination are the same.',true);
+  if(!S.depart)return toast('Please pick a departure date.',true);
+ }
+ if(S.step===3)return findRoutes();
+ S.step++;render();scrollTo(0,0);
+}
+function prevMap(i){S.previewIdx=S.previewIdx===i?-1:i;render()}
+async function findRoutes(){
+ if(!cfg.anthropicKey&&!cfg.demo){openSettings(true);return}
+ const id=++REQ;S.view='loading';S.loadMsg=`Finding the best ways to get from ${S.start} to ${S.end}…`;render();scrollTo(0,0);
+ try{
+  const j=await askClaude(routePrompt(),4000,'routes');if(id!==REQ)return;
+  const rs=(j.routes||[]).filter(r=>r&&r.name).slice(0,3);if(!rs.length)throw new Error('No routes came back. Please try again.');
+  S.routes=rs;S.previewIdx=-1;S.view='routes';render();scrollTo(0,0);
+ }catch(e){if(id!==REQ)return;S.view='wizard';S.step=3;render();toast(e.message,true)}
+}
+function pickRoute(i){
+ S.route=S.routes[i];S.id='t'+Date.now();S.itin=null;S.hotels=null;S.itinErr='';S.hotelsErr='';S.busy={};initH();
+ S.view='result';S.tab='route';render();scrollTo(0,0);persist();
+ if(S.scope!=='route')loadItin();
+ if(S.scope==='full')loadHotels();
+}
+async function loadItin(){
+ const tid=S.id;S.busy.itin=true;S.itinErr='';refreshPanes();
+ try{const j=await askClaude(itinPrompt(),clamp(2500+S.days*900,4000,12000),'itin');if(S.id!==tid)return;
+  if(!Array.isArray(j.days)||!j.days.length)throw new Error('The itinerary came back in an unexpected shape. Please retry.');
+  S.itin=j;toast('Itinerary ready ✓')}
+ catch(e){if(S.id!==tid)return;S.itinErr=e.message}
+ S.busy.itin=false;persist();refreshPanes();
+}
+async function loadHotels(){
+ const tid=S.id;S.busy.hotels=true;S.hotelsErr='';refreshPanes();
+ try{const j=await askClaude(hotelsPrompt(),clamp(2500+stopsList().length*1500,4000,10000),'hotels');if(S.id!==tid)return;
+  if(!Array.isArray(j.stops))throw new Error('The hotel list came back in an unexpected shape. Please retry.');
+  S.hotels=j;initH();toast('Hotels ready ✓')}
+ catch(e){if(S.id!==tid)return;S.hotelsErr=e.message}
+ S.busy.hotels=false;persist();refreshPanes();
+}
+
+/* ───────── saved trips ───────── */
+function snap(){const o={};SAVE_KEYS.forEach(k=>o[k]=S[k] instanceof Set?[...S[k]]:S[k]);return o}
+function persist(){
+ if(!S.id)return;
+ const trips=LS.get('tg_trips',[]).filter(t=>t.id!==S.id);
+ trips.unshift({id:S.id,savedAt:Date.now(),title:`${S.start} → ${S.end}`,s:snap()});
+ LS.set('tg_trips',trips.slice(0,12));
+}
+function openTrip(id){
+ const t=LS.get('tg_trips',[]).find(x=>x.id===id);if(!t)return;
+ S=Object.assign(defaults(),t.s);['interests','routePrefs','amenities'].forEach(k=>S[k]=new Set(t.s[k]||[]));
+ S.busy={};S.view='result';S.tab='route';initH();render();scrollTo(0,0);
+}
+function delTrip(id){if(!confirm('Delete this saved trip?'))return;LS.set('tg_trips',LS.get('tg_trips',[]).filter(t=>t.id!==id));render()}
+
+/* ───────── share ───────── */
+function summaryText(){
+ const r=S.route,L=[`✈️ ${S.start} → ${S.end}`,`${S.days} days · ${travellersLine()} · from ${fmtDate(S.depart)}`,`Route: ${r.name} (${r.distanceKm} km, about ${r.durationHours} h)`,`Map: ${mapsLink(r)}`];
+ if(S.itin)(S.itin.days||[]).forEach(d=>{L.push('',`Day ${d.day}: ${d.theme||''}`);(d.items||[]).forEach(i=>L.push(`  ${i.time}  ${i.title}`))});
+ L.push('','Planned with RouteGuru');return L.join('\n');
+}
+async function share(){
+ const text=summaryText();
+ try{if(navigator.share){await navigator.share({title:`${S.start} → ${S.end}`,text});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(text);toast('Trip summary copied ✓')}catch(e){toast('Could not copy. Long-press to select instead.',true)}
+}
+
+/* ───────── settings ───────── */
+function openSettings(first){
+ const m=$('#modal');m.hidden=false;
+ m.innerHTML=`<div class="sheet"><h2>Settings</h2><p>${first?'Add your Anthropic API key to start planning, or switch on Demo mode. ':''}Keys are stored only on this device and sent only to Anthropic and Google.</p>
+ <label style="display:flex;gap:.6rem;align-items:center;margin-bottom:1rem;font-weight:600"><input id="k4" type="checkbox" style="width:auto" ${cfg.demo?'checked':''}> 🧪 Demo mode (no keys needed, sample data only)</label>
+ <div class="field"><label>Anthropic API key (required for real plans)</label><input id="k1" type="password" value="${esc(cfg.anthropicKey)}" placeholder="sk-ant-…" autocomplete="off"></div>
+ <div class="field"><label>Model</label><input id="k2" value="${esc(cfg.model)}"></div>
+ <div class="field"><label>Google Maps key (optional)</label><input id="k3" type="password" value="${esc(cfg.googleKey)}" placeholder="Enables Google Places search + Maps Embed" autocomplete="off"></div>
+ <p style="font-size:.78rem">For the Google key, enable <b>Places API (New)</b> and <b>Maps Embed API</b> in Google Cloud. Without it the app still works, using OpenStreetMap search and Google Maps' free embed.</p>
+ <div class="btnrow"><button class="btn gold sm" onclick="saveSettings()">Save</button><button class="btn ghost sm" onclick="testKey()">Test Anthropic key</button><button class="btn ghost sm" onclick="testGoogle()">Test Google key</button><button class="btn ghost sm" onclick="closeSettings()">Cancel</button></div>
+ <div id="gprev" style="margin-top:1rem"></div></div>`;
+}
+function closeSettings(){$('#modal').hidden=true;$('#modal').innerHTML=''}
+function readSettings(){cfg={anthropicKey:$('#k1').value.trim(),model:$('#k2').value.trim()||'claude-sonnet-5-5',googleKey:$('#k3').value.trim(),demo:$('#k4').checked};LS.set('tg_cfg',cfg)}
+function setDemo(on){cfg.demo=!!on;LS.set('tg_cfg',cfg);render();toast(on?'Demo mode on: sample data only':'Demo mode off')}
+async function testGoogle(){
+ readSettings();
+ if(!cfg.googleKey)return toast('Enter a Google key first.',true);
+ toast('Testing Google key…');
+ try{
+  const r=await fetch('https://places.googleapis.com/v1/places:autocomplete',{method:'POST',headers:{'Content-Type':'application/json','X-Goog-Api-Key':cfg.googleKey},body:JSON.stringify({input:'Pune'})});
+  const j=await r.json().catch(()=>({}));
+  $('#gprev').innerHTML=`<p style="margin-bottom:.4rem">Maps Embed preview (if you see a map of Pune, the Embed API works):</p><div class="mapbox" style="height:180px"><iframe src="https://www.google.com/maps/embed/v1/place?key=${enc(cfg.googleKey)}&q=Pune"></iframe></div>`;
+  if(r.ok)toast('Places API works ✓ Check the map preview below.');
+  else toast('Places API: '+((j.error&&j.error.message)||('failed ('+r.status+')')),true);
+ }catch(e){toast('Network error. Check your connection.',true)}
+}
+function saveSettings(){readSettings();closeSettings();toast('Settings saved ✓');render()}
+async function testKey(){
+ readSettings();toast('Testing…');
+ try{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':cfg.anthropicKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:cfg.model,max_tokens:8,messages:[{role:'user',content:'Say OK'}]})});
+  const j=await r.json().catch(()=>({}));if(r.ok)toast('Key works ✓');else toast((j.error&&j.error.message)||('Failed ('+r.status+')'),true)}
+ catch(e){toast('Network error. Check your connection.',true)}
+}
+
+/* ───────── Android back button hook ───────── */
+window.__back=function(){
+ if(!$('#modal').hidden){closeSettings();return true}
+ if(S.view==='wizard'){if(S.step>0){prev();return true}goHome();return true}
+ if(S.view==='loading'){REQ++;backToWizard();return true}
+ if(S.view==='routes'){backToWizard();return true}
+ if(S.view==='result'){goHome();return true}
+ return false;
+};
+window.addEventListener('beforeprint',()=>document.querySelectorAll('details').forEach(d=>d.open=true));
+
+/* ───────── install as an app (PWA) ───────── */
+let DEFERRED_INSTALL=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFERRED_INSTALL=e;if(S.view==='home')render()});
+window.addEventListener('appinstalled',()=>{DEFERRED_INSTALL=null;toast('Installed ✓ Find it on your home screen');if(S.view==='home')render()});
+async function installApp(){
+ if(!DEFERRED_INSTALL)return;
+ DEFERRED_INSTALL.prompt();
+ try{await DEFERRED_INSTALL.userChoice}catch(e){}
+ DEFERRED_INSTALL=null;if(S.view==='home')render();
+}
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!IN_APP){
+ window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+render();
+</script>
+</body>
+</html>
